@@ -86,6 +86,14 @@ beginning that goes, as with marginalia's negative :truncate widths."
                    (documentation (lem:command-name command) 'function))))
     (marginalia-first-line doc)))
 
+(defun marginalia-keybindings (item)
+  "The keybindings of the command ITEM. Not its :detail, which in newer versions
+of Lem also holds the docstring."
+  (let ((command (lem:find-command (lem/completion-mode:completion-item-label item))))
+    (if command
+        (lem/prompt-window::collect-command-all-keybindings (lem:current-buffer) command)
+        "")))
+
 (defun marginalia-first-keybinding (detail)
   "First binding of a keybinding list DETAIL (\"C-x C-f, F5\"), or \"\"."
   (let ((end (search ", " detail)))
@@ -210,8 +218,7 @@ the same screen column on every row, the way marginalia aligns its fields."
                    items :initial-value 0))
          (key-column
            (reduce (lambda (width item)
-                     (max width (length (marginalia-first-keybinding
-                                         (lem/completion-mode:completion-item-detail item)))))
+                     (max width (length (marginalia-first-keybinding (marginalia-keybindings item)))))
                    items :initial-value *marginalia-key-column*))
          ;; apply-print-spec puts one space, the label padded to max-label + 1,
          ;; two spaces, the detail and one trailing space on the row, so the
@@ -229,8 +236,7 @@ the same screen column on every row, the way marginalia aligns its fields."
                    item
                    (format nil "~va  ~a"
                            key-column
-                           (marginalia-first-keybinding
-                            (lem/completion-mode:completion-item-detail item))
+                           (marginalia-first-keybinding (marginalia-keybindings item))
                            (marginalia-truncate
                             description
                             ;; A command whose own name is wider than the
